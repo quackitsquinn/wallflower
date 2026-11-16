@@ -10,7 +10,6 @@ pub use w::{self, rwh};
 pub mod display_surface;
 pub use display_surface::DisplaySurface;
 
-pub mod composite;
 pub mod img;
 pub use crate::img::LoadedImage;
 
@@ -195,23 +194,4 @@ pub unsafe fn init_graphics_raw(
     };
 
     Ok(gfx)
-}
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Viewport {
-    /// The base position of the viewport in our coordinate system (0, 0 is the top left corner of the window).
-    pub base: glm::Vec2,
-    /// The size of the viewport in our coordinate system.
-    pub size: glm::Vec2,
-}
-
-pub enum LayerContents {
-    SolidColor(w::Color),
-    Image(LoadedImage),
-}
-
-pub struct Layer {
-    vp: Viewport,
-    contents: LayerContents,
-    blend: w::BlendState,
 }
