@@ -19,7 +19,7 @@ pub struct Graphics {
     pub adapter: w::Adapter,
     pub device: w::Device,
     pub queue: w::Queue,
-    display_surface: RefCell<DisplaySurface>,
+    pub display_surface: RefCell<DisplaySurface>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -28,51 +28,6 @@ pub struct FrameInfo {
 }
 
 impl Graphics {
-    pub fn render_frame(&self, info: &FrameInfo) -> anyhow::Result<()> {
-        let mut enc = self.create_encoder("main");
-        let surf = self.display_surface.borrow();
-        let (surf_txt, view) = match surf
-            .current_texture_view()
-            .with_context(|| "failed to get view")?
-        {
-            Some(v) => v,
-            None => {
-                surf.reconfigure();
-                return Ok(());
-            }
-        };
-
-        let shade = ((info.frame as f64 * 0.1).sin() + glm::pi::<f64>()) / glm::two_pi::<f64>();
-        let color_attachment = w::RenderPassColorAttachment {
-            view: &view,
-            resolve_target: None,
-            ops: w::Operations {
-                load: w::LoadOp::Clear(w::Color {
-                    r: shade,
-                    g: shade,
-                    b: shade,
-                    a: 1.0,
-                }),
-                store: w::StoreOp::Store,
-            },
-            depth_slice: None,
-        };
-
-        let pass = enc.begin_pass(
-            "main",
-            &RenderPassConfig {
-                color_attachments: vec![Some(color_attachment)],
-                ..Default::default()
-            },
-        );
-
-        drop(pass);
-
-        self.queue.submit(Some(enc.finish()));
-        self.queue.present(surf_txt);
-        Ok(())
-    }
-
     pub fn create_encoder(&self, label: &str) -> Encoder {
         Encoder::new(&self.device, label)
     }
@@ -92,6 +47,31 @@ impl Encoder {
     pub fn begin_pass<'a>(&'a mut self, label: &str, cfg: &RenderPassConfig<'a>) -> RenderPass<'a> {
         let render_pass = self.encoder.begin_render_pass(&cfg.build_descriptor(label));
         RenderPass { render_pass }
+    }
+
+    pub fn begin_clear_pass<'a>(
+        &'a mut self,
+        label: &str,
+        view: &'a w::TextureView,
+        color: w::Color,
+    ) -> RenderPass<'a> {
+        let color_attachment = w::RenderPassColorAttachment {
+            view,
+            resolve_target: None,
+            ops: w::Operations {
+                load: w::LoadOp::Clear(color),
+                store: w::StoreOp::Store,
+            },
+            depth_slice: None,
+        };
+
+        self.begin_pass(
+            label,
+            &RenderPassConfig {
+                color_attachments: vec![Some(color_attachment)],
+                ..Default::default()
+            },
+        )
     }
 
     pub fn finish(self) -> w::CommandBuffer {
