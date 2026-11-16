@@ -105,6 +105,11 @@ struct WaylandRunner {
 }
 
 impl WaylandRunner {
+    fn update_and_render(&mut self, qh: &QueueHandle<Self>) {
+        self.wallflower.update();
+        self.render()
+    }
+
     fn render(&mut self, qh: &QueueHandle<Self>) {
         self.request_redraw(qh);
         self.wallflower.render();

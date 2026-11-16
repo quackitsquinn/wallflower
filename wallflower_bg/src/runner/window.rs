@@ -87,6 +87,9 @@ impl ApplicationHandler for WindowRunner {
                 event_loop.exit();
             }
             WindowEvent::RedrawRequested => {
+                if let Some(wf) = self.wf.as_mut() {
+                    wf.update()
+                }
                 self.redraw();
             }
             _ => (),
@@ -99,6 +102,20 @@ pub struct WindowRunConfig {
     ///
     /// `!floating` is not supported on Wayland, and will be ignored on that platform.
     pub floating: Option<FloatingWindow>,
+}
+
+impl WindowRunConfig {
+    pub fn backgrounded() -> Self {
+        Self { floating: None }
+    }
+
+    pub fn floating(res: Option<Size>) -> Self {
+        Self {
+            floating: Some(FloatingWindow {
+                requested_resolution: res,
+            }),
+        }
+    }
 }
 
 pub struct FloatingWindow {

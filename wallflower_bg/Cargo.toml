@@ -9,6 +9,7 @@ winit.workspace = true
 anyhow.workspace = true
 env_logger.workspace = true
 log.workspace = true
+cfg-if = "1.0.5"
 
 # only needed for macOS
 [target.'cfg(target_os = "macos")'.dependencies]

@@ -31,10 +31,9 @@ impl Wallflower {
         Ok(Self { gfx })
     }
 
-    pub fn render(&self) -> Duration {
-        let then = std::time::Instant::now();
-        self.gfx.render_frame(&FrameInfo { frame: 0 }).unwrap();
+    pub fn update(&mut self) {}
 
-        Duration::from_secs_f32(1.0 / 60.0).saturating_sub(then.elapsed())
+    pub fn render(&self) {
+        self.gfx.render_frame(&FrameInfo { frame: 0 }).unwrap();
     }
 }
