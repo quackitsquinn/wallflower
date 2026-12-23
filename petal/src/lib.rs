@@ -12,6 +12,9 @@ pub use display_surface::DisplaySurface;
 
 pub mod img;
 pub use crate::img::LoadedImage;
+pub mod pipeline;
+pub mod shader;
+pub mod slots;
 
 #[derive(Clone)]
 pub struct Graphics {

@@ -11,4 +11,5 @@ image.workspace = true
 anyhow.workspace = true
 smol.workspace = true
 glm.workspace = true
+bon = "3.10.3"
 
