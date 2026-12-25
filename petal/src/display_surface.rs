@@ -82,4 +82,8 @@ impl DisplaySurface {
             .create_view(&w::TextureViewDescriptor::default());
         Ok(Some((txt, view)))
     }
+
+    pub fn texture_format(&self) -> w::TextureFormat {
+        self.data.1.format
+    }
 }

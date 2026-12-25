@@ -2,6 +2,7 @@ use std::{borrow::Cow, sync::Arc};
 
 use crate::{Graphics, slots::ShaderSlots};
 
+#[derive(Clone)]
 pub struct ShaderProgram {
     label: Arc<str>,
     module: w::ShaderModule,

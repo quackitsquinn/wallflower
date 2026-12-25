@@ -83,7 +83,7 @@ impl Encoder {
 }
 
 pub struct RenderPass<'a> {
-    render_pass: w::RenderPass<'a>,
+    pub render_pass: w::RenderPass<'a>,
 }
 
 #[derive(Debug, Clone, Default)]

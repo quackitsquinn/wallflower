@@ -1,8 +1,11 @@
-use std::{f64::consts::PI, time::Duration};
+use std::{borrow::Cow, f64::consts::PI, time::Duration};
 
 use anyhow::Context;
 use petal::{
-    Graphics,
+    Graphics, RenderPass,
+    pipeline::RenderPipeline,
+    shader::ShaderProgram,
+    slots::ShaderSlots,
     w::{self, SurfaceTarget, SurfaceTargetUnsafe},
 };
 
@@ -15,6 +18,7 @@ pub mod runner;
 pub struct Wallflower {
     gfx: Graphics,
     frame_data: FrameData,
+    main_pipeline: RenderPipeline,
     color: w::Color,
 }
 
@@ -24,11 +28,37 @@ impl Wallflower {
         S: Into<SurfaceTarget<'static>>,
     {
         let gfx = petal::init_graphics(target, (1000, 1000))?;
+
         Ok(Self {
+            main_pipeline: Self::create_pipeline(&gfx),
             gfx,
             frame_data: FrameData::new(),
             color: w::Color::BLACK,
         })
+    }
+
+    fn create_pipeline(gfx: &Graphics) -> RenderPipeline {
+        let shader = ShaderProgram::builder()
+            .label("test shader")
+            .source(w::ShaderSource::Wgsl(Cow::Borrowed(include_str!(
+                "../../shader/unit_rect.wgsl"
+            ))))
+            .build(&gfx);
+        RenderPipeline::builder()
+            .label("test pipeline")
+            .shader(shader)
+            .color_targets(ShaderSlots::single(
+                0,
+                w::ColorTargetState {
+                    format: gfx.display_surface.borrow().texture_format(),
+                    blend: Some(w::BlendState {
+                        color: w::BlendComponent::REPLACE,
+                        alpha: w::BlendComponent::REPLACE,
+                    }),
+                    write_mask: w::ColorWrites::ALL,
+                },
+            ))
+            .build(&gfx)
     }
 
     /// Creates a new Wallflower from the given unsafe surface target.
@@ -39,6 +69,7 @@ impl Wallflower {
     pub unsafe fn new_unsafe_surface(target: SurfaceTargetUnsafe) -> anyhow::Result<Self> {
         let gfx = unsafe { petal::init_graphics_raw(target, (1000, 1000)) }?;
         Ok(Self {
+            main_pipeline: Self::create_pipeline(&gfx),
             gfx,
             frame_data: FrameData::new(),
             color: w::Color::BLACK,
@@ -66,7 +97,11 @@ impl Wallflower {
             }
         };
         let mut enc = self.gfx.create_encoder("main enc");
-        drop(enc.begin_clear_pass("clear pass", &view, self.color));
+        {
+            let mut pass = enc.begin_clear_pass("clear pass", &view, self.color);
+            pass.render_pass.set_pipeline(&self.main_pipeline.inner);
+            pass.render_pass.draw(0..6, 0..1);
+        };
 
         self.gfx.queue.submit(Some(enc.finish()));
         self.gfx.queue.present(surf_txt);

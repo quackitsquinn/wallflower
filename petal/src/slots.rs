@@ -12,17 +12,12 @@ impl<T> ShaderSlots<T> {
     }
 
     pub fn single(at: usize, value: T) -> Self {
-        let mut t = Some(value);
         Self {
-            slots: (0..at)
-                .map(|i| {
-                    if i == at {
-                        Some(t.take().unwrap())
-                    } else {
-                        None
-                    }
-                })
-                .collect(),
+            slots: {
+                let mut v = Vec::from_fn(at + 1, |_| None);
+                v[at] = Some(value);
+                v
+            },
         }
     }
 
