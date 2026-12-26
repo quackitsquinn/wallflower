@@ -99,8 +99,8 @@ impl Wallflower {
         let mut enc = self.gfx.create_encoder("main enc");
         {
             let mut pass = enc.begin_clear_pass("clear pass", &view, self.color);
-            pass.render_pass.set_pipeline(&self.main_pipeline.inner);
-            pass.render_pass.draw(0..6, 0..1);
+            let mut exec = pass.enter_pipeline(&self.main_pipeline);
+            exec.draw(0..6, 0..1)
         };
 
         self.gfx.queue.submit(Some(enc.finish()));

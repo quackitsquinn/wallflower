@@ -1,5 +1,11 @@
 use std::{
-    borrow::Cow, cell::RefCell, mem::MaybeUninit, num::NonZeroU32, ops::Deref, rc::Rc, sync::Arc,
+    borrow::Cow,
+    cell::RefCell,
+    mem::MaybeUninit,
+    num::NonZeroU32,
+    ops::{Deref, Range},
+    rc::Rc,
+    sync::Arc,
     time::Duration,
 };
 
@@ -12,6 +18,7 @@ pub use display_surface::DisplaySurface;
 
 pub mod img;
 pub use crate::img::LoadedImage;
+use crate::pipeline::RenderPipeline;
 pub mod pipeline;
 pub mod shader;
 pub mod slots;
@@ -84,6 +91,28 @@ impl Encoder {
 
 pub struct RenderPass<'a> {
     pub render_pass: w::RenderPass<'a>,
+}
+
+impl<'a> RenderPass<'a> {
+    pub fn enter_pipeline<'controller>(
+        &'controller mut self,
+        pipeline: &RenderPipeline,
+    ) -> PipelineController<'controller, 'a> {
+        self.render_pass.set_pipeline(&pipeline.inner);
+        PipelineController {
+            pass: &mut self.render_pass,
+        }
+    }
+}
+
+pub struct PipelineController<'a, 'b> {
+    pass: &'a mut w::RenderPass<'b>,
+}
+
+impl<'a, 'b> PipelineController<'a, 'b> {
+    pub fn draw(&mut self, vertices: Range<u32>, instances: Range<u32>) {
+        self.pass.draw(vertices, instances);
+    }
 }
 
 #[derive(Debug, Clone, Default)]
