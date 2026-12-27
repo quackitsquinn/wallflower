@@ -12,6 +12,7 @@ use petal::{
 use crate::frame::FrameData;
 
 mod frame;
+mod gui;
 mod plat;
 pub mod runner;
 

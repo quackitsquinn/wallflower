@@ -10,6 +10,8 @@ anyhow.workspace = true
 env_logger.workspace = true
 log.workspace = true
 cfg-if = "1.0.5"
+imgui-wgpu = "0.28"
+imgui = "0.12"
 
 # only needed for macOS
 [target.'cfg(target_os = "macos")'.dependencies]
