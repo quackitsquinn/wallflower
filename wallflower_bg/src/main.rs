@@ -9,7 +9,7 @@ fn main() {
 
     cfg_select! {
         target_os = "linux" => {
-            runner::run_wayland()
+            runner::run_wayland().unwrap()
         }
         target_os = "macos" => {
             runner::run_windowed(WindowRunConfig::backgrounded()).unwrap()

@@ -2,6 +2,7 @@ use std::println;
 use std::ptr::NonNull;
 
 use anyhow::Context;
+use log::error;
 use petal::rwh::{RawDisplayHandle, RawWindowHandle, WaylandDisplayHandle, WaylandWindowHandle};
 
 use petal::w;
@@ -107,12 +108,14 @@ struct WaylandRunner {
 impl WaylandRunner {
     fn update_and_render(&mut self, qh: &QueueHandle<Self>) {
         self.wallflower.update();
-        self.render()
+        self.render(qh)
     }
 
     fn render(&mut self, qh: &QueueHandle<Self>) {
         self.request_redraw(qh);
-        self.wallflower.render();
+        if let Err(e) = Err::<(), _>(anyhow::anyhow!("err")) {
+            error!("render failed! {} \n\t{}", e, e.backtrace())
+        }
         self.surface.commit();
     }
 
