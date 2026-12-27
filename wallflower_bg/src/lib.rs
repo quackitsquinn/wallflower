@@ -11,10 +11,12 @@ use petal::{
 
 use crate::frame::FrameData;
 
+mod db;
 mod frame;
 mod gui;
 mod plat;
 pub mod runner;
+mod scene;
 
 pub struct Wallflower {
     gfx: Graphics,
@@ -44,7 +46,7 @@ impl Wallflower {
             .source(w::ShaderSource::Wgsl(Cow::Borrowed(include_str!(
                 "../../shader/unit_rect.wgsl"
             ))))
-            .build(&gfx);
+            .build(gfx);
         RenderPipeline::builder()
             .label("test pipeline")
             .shader(shader)
